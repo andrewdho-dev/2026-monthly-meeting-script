@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMS 2026 — 발표 스크립트</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="page" id="content">
+    <p style="color:#9c9a92;font-size:0.85rem">스크립트 불러오는 중...</p>
+  </div>
+
+  <script>
+    fetch('script.md')
+      .then(r => r.text())
+      .then(md => {
+        // Render markdown
+        document.getElementById('content').innerHTML = marked.parse(md);
+
+        // Post-process: style direction cues [행동 지시]
+        document.querySelectorAll('p').forEach(p => {
+          const t = p.textContent.trim();
+          if (t.startsWith('[') && t.endsWith(']')) {
+            p.classList.add('dir');
+          }
+        });
+
+        // Style section banners
+        document.querySelectorAll('h1').forEach(h => {
+          const t = h.textContent;
+          if (t.includes('도규빈')) {
+            h.outerHTML = `<div class="section-kyubin">도규빈 파트 — 전반부 (슬라이드 0~8, 약 25분)</div>`;
+          } else if (t.includes('이운성')) {
+            h.outerHTML = `<div class="section-woonsung">이운성 파트 — 후반부 (슬라이드 9~14, 약 20분)</div>`;
+          } else if (t.includes('부록')) {
+            h.outerHTML = `<div class="section-appendix">부록</div>`;
+          }
+        });
+      })
+      .catch(() => {
+        document.getElementById('content').innerHTML =
+          '<p>스크립트 파일을 불러올 수 없습니다. <code>script.md</code> 파일이 같은 경로에 있는지 확인하세요.</p>';
+      });
+  </script>
+</body>
+</html>
